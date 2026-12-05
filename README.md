@@ -22,7 +22,7 @@ A settler's traits are rolled when they arrive, and you normally have to live wi
 
 - **New settlement tab.** A "Trait Changer" tab in the settlement menu, with the settler list on the left and the trait list on the right
 - **Swap, add or remove.** Replace any trait with another one, add a new trait, or remove a trait without a replacement
-- **Every trait available.** The picker lists every trait registered in the game, including traits from other mods, and hides the ones the settler already has
+- **Mod Compatibility.** Trait options are retrieved from the game's trait registry rather than a hardcoded list, allowing the picker to include traits introduced by other mods.
 - **Respects the trait limits.** Settlers keep the vanilla limit of 5 minor and 2 major traits, shown live as "Major (x/y) Minor (x/y)". Settlers who get an extra personality slot, from the incursion perk or from being recruited through a village quest, get one extra slot that can hold either type
 - **Special traits stay locked.** The traits that define a special settler cannot be removed, replaced or picked
 - **Prices shown up front.** Each row shows its price in gold, or in red when you cannot afford it

@@ -14,12 +14,8 @@ import necesse.gfx.forms.controller.ControllerFocus;
 import necesse.gfx.forms.controller.ControllerNavigationHandler;
 
 public class HoverRow extends FormComponent {
-    // Warm, low-saturation tones closer to the vanilla settlement UI than flat grey.
-    // Exact vanilla hex values weren't available to cross-check against your assets —
-    // tweak these three if they don't sit right next to the base game's panels.
     protected static final Color PANEL_BORDER = new Color(20, 14, 10, 180);
-    protected static final Color PANEL_BORDER_HOVER = new Color(214, 178, 92, 220); // gold accent on hover
-    // Blue accent so "selected" reads as distinctly different from "hovered" gold.
+    protected static final Color PANEL_BORDER_HOVER = new Color(214, 178, 92, 220); 
     protected static final Color PANEL_BORDER_SELECTED = new Color(92, 168, 214, 230);
 
     private final Rectangle bounds;
@@ -81,16 +77,12 @@ public class HoverRow extends FormComponent {
         if (showHover) {
             fill = this.hoverColor;
         } else if (showSelected) {
-            // Halfway between base and hover so a selected-but-not-hovered row
-            // still reads clearly against the rest of the list.
             fill = mix(this.baseColor, this.hoverColor, 0.5f);
         } else {
             fill = this.baseColor;
         }
 
         if (!this.enabled) {
-            // Dim disabled rows (e.g. already-owned, unaffordable, or restricted
-            // traits) instead of hiding them, so the layout stays predictable.
             fill = new Color(fill.getRed() / 2, fill.getGreen() / 2, fill.getBlue() / 2, fill.getAlpha());
         }
 
@@ -100,7 +92,6 @@ public class HoverRow extends FormComponent {
         options.addFull().size(box.width, box.height)
             .color((float) fill.getRed() / 255.0f, (float) fill.getGreen() / 255.0f, (float) fill.getBlue() / 255.0f, (float) fill.getAlpha() / 255.0f)
             .pos(box.x, box.y);
-        // 1px border strips, top/bottom/left/right, to fake a panel outline without a texture asset.
         options.addFull().size(box.width, 1).color((float) border.getRed() / 255.0f, (float) border.getGreen() / 255.0f, (float) border.getBlue() / 255.0f, (float) border.getAlpha() / 255.0f).pos(box.x, box.y);
         options.addFull().size(box.width, 1).color((float) border.getRed() / 255.0f, (float) border.getGreen() / 255.0f, (float) border.getBlue() / 255.0f, (float) border.getAlpha() / 255.0f).pos(box.x, box.y + box.height - 1);
         options.addFull().size(1, box.height).color((float) border.getRed() / 255.0f, (float) border.getGreen() / 255.0f, (float) border.getBlue() / 255.0f, (float) border.getAlpha() / 255.0f).pos(box.x, box.y);

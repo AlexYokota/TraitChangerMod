@@ -55,28 +55,11 @@ public class PacketReassignTrait extends Packet {
         writer.putNextString(newPersonalityStringID);
     }
 
-    /**
-     * Cost to add/reassign a trait, based on how many traits the settler currently
-     * holds (before this change) and whether the new trait is a major (bonus) perk.
-     * Same formula whether adding a new slot or replacing an existing one — the
-     * settler's current trait count doesn't change either way.
-     *
-     * TraitChangerConfig.costMultiplier replaces what used to be a hardcoded /2;
-     * default 0.5 reproduces the original numbers exactly (6 owned, minor ->
-     * 1,000,000. 6 owned, major -> 2,000,000. 7 owned (full), major -> 4,000,000).
-     */
     public static int computeCost(int currentTraitCount, boolean isBonusPerk) {
         double cost = COST_BASE * Math.pow(2, currentTraitCount) * (isBonusPerk ? MAJOR_COST_MULTIPLIER : 1) * TraitChangerConfig.costMultiplier;
         return (int) Math.round(cost);
     }
 
-    /**
-     * Cost to remove a trait outright (no replacement) — half of what a minor
-     * trait would currently cost to add, at the settler's present trait count.
-     * Uses computeCost's own minor-trait math so it stays proportional if
-     * TraitChangerConfig.costMultiplier changes, rather than duplicating the
-     * formula here.
-     */
     public static int computeRemovalCost(int currentTraitCount) {
         return (int) Math.round(computeCost(currentTraitCount, false) / 2.0);
     }
@@ -139,8 +122,6 @@ public class PacketReassignTrait extends Packet {
         return;
     }
 
-    // Replacing an existing slot — only block if the swap would push the
-    // relevant type (bonus/regular) over its cap.
     boolean existingIsBonus = existing.isBonusPerk();
             if (isBonus != existingIsBonus) {
                 int swappedRegular = regularCount + (isBonus ? -1 : 1);

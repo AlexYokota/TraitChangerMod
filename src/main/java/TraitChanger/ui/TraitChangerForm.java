@@ -35,12 +35,6 @@ public class TraitChangerForm extends FormSwitcher implements SettlementSubForm 
     private static TraitChangerForm openInstance;
     private static ArrayList<NetworkTraitInfo> allTraitOptions = new ArrayList<>();
 
-    // Warm gold / red text tones — pulled to roughly match the accent colors other
-    // Necesse UI mods use for "good"/"bad" state text (see SettlementInspectorColors'
-    // positiveValue / negativeValue fields if you want to cross-check against a
-    // GameInterfaceStyle-aware palette instead of hardcoding these). Only used for
-    // per-trait coin cost now — tune brightness here if it's still hard to read
-    // against your panel background.
     private static final int[] GOLD_RGB = {255, 221, 120};
     private static final int[] RED_RGB = {255, 90, 80};
 
@@ -54,23 +48,18 @@ public class TraitChangerForm extends FormSwitcher implements SettlementSubForm 
 
     private ArrayList<NetworkSettlerTraits> settlers = new ArrayList<>();
     private int selectedMobUniqueID = -1;
-    private int selectedSlotIndex = -1; // -1 = adding a new trait
+    private int selectedSlotIndex = -1; 
     private boolean showingPicker = false;
 
     public TraitChangerForm(Client client, SettlementContainer container, SettlementContainerForm containerForm) {
         this.client = client;
         this.container = container;
         this.containerForm = containerForm;
-        // Roughly 2x the original footprint, and the list boxes now claim almost
-        // all of it — mainForm's height is snapped to the flow below instead of
-        // being left at a fixed value, so there's no leftover dead panel space
-        // regardless of how tall the lists end up being.
         this.mainForm = (Form) this.addComponent(new Form("traitChangerRoot", 900, 300));
 
         FormFlow flow = new FormFlow(4);
         this.mainForm.addComponent(new FormLocalLabel(new StaticMessage("Trait Changer"), new FontOptions(22), -1, 10, flow.next(32)));
 
-        // Stats/cost row sits directly under the title, above the two list boxes.
         this.statsContent = (FormContentBox) this.mainForm.addComponent(new FormContentBox(0, flow.next(24), this.mainForm.getWidth(), 24));
         int listsY = flow.next(480);
         this.settlerListContent = (FormContentBox) this.mainForm.addComponent(new FormContentBox(0, listsY, 260, 480));
@@ -78,8 +67,6 @@ public class TraitChangerForm extends FormSwitcher implements SettlementSubForm 
         this.mainForm.setHeight(flow.next());
         this.refreshStats();
 
-        // Center mainForm in the inventory/container area, same mechanism vanilla
-        // container forms use — see onWindowResized below for the ongoing hook.
         ContainerComponent.setPosInventory(this.mainForm);
 
         this.requestSync();
@@ -109,21 +96,6 @@ public class TraitChangerForm extends FormSwitcher implements SettlementSubForm 
         if (openInstance != null) openInstance.rebuildTraitList();
     }
 
-    /**
-     * Settler rows mirror vanilla's own "Settlers (N)" list visually — portrait,
-     * name, profession (data.settler.getGenericMobName(), e.g. "Farmer") — but the
-     * portrait is drawn with a plain FormCustomDraw instead of FormSettlerDataIcon,
-     * since FormSettlerDataIcon bakes in its own onClicked that toggles vanilla's
-     * selectedSettlers (opening the settler's own command panel and closing this
-     * one) and only covers its own 32x32 box.
-     *
-     * SelectRow is the only thing that handles clicks, and is added LAST (after
-     * the portrait/labels) so it's topmost for hit-testing across the whole row —
-     * clicks land on it even over the portrait or text, since it's checked before
-     * components added earlier. Its own draw() only paints thin corner brackets
-     * when hovered/selected, not a filled rectangle, so it doesn't visually cover
-     * anything despite being drawn on top.
-     */
     private void rebuildSettlerList() {
         this.settlerListContent.clearComponents();
         FormFlow flow = new FormFlow(3);
@@ -147,8 +119,6 @@ public class TraitChangerForm extends FormSwitcher implements SettlementSubForm 
                 String job = data.settler.getGenericMobName();
                 this.settlerListContent.addComponent(new FormLocalLabel(new StaticMessage(job), new FontOptions(12).alphaf(0.7f), -1, 42, y + 22));
             } else {
-                // Settler data hasn't synced from the server yet — fall back to the
-                // name-only text we already have from our own trait-sync packet.
                 this.settlerListContent.addComponent(new FormLocalLabel(new StaticMessage(s.settlerName), new FontOptions(14), -1, 8, y + rowHeight / 2 - 7));
             }
 
@@ -157,7 +127,7 @@ public class TraitChangerForm extends FormSwitcher implements SettlementSubForm 
                 this.selectedSlotIndex = -1;
                 this.showingPicker = false;
                 this.rebuildTraitList();
-                this.rebuildSettlerList(); // refresh so the highlight moves to the new selection
+                this.rebuildSettlerList(); 
             });
             row.setSelected(selected);
             this.settlerListContent.addComponent(row);
@@ -175,8 +145,6 @@ public class TraitChangerForm extends FormSwitcher implements SettlementSubForm 
         return (trait.isBonusPerk ? "(*) " : "    ") + trait.displayName;
     }
 
-    /** How many coins the player is currently carrying. Mirrors the check PacketReassignTrait does server-side. */
-    /** Coins available to spend, counting both loose coins and any coin pouches. Mirrors the check PacketReassignTrait does server-side. */
 	private int getPlayerCoinCount() {
     if (this.client == null || this.client.getPlayer() == null) return 0;
     return CoinSource.countAvailableCoins(this.client.getPlayer().getInv());
@@ -190,10 +158,6 @@ public class TraitChangerForm extends FormSwitcher implements SettlementSubForm 
         return new int[] { major, minor };
     }
 
-    /**
-     * Shows only the Major/Minor slot counts now — per-trait cost is shown on each
-     * row in the picker instead, since major vs. minor traits cost differently.
-     */
     private void refreshStats() {
         this.statsContent.clearComponents();
 
@@ -213,8 +177,6 @@ public class TraitChangerForm extends FormSwitcher implements SettlementSubForm 
             text += "    +1 either";
         }
 
-        // Plain black — this line is no longer a cost indicator, so it doesn't need
-        // the gold/red treatment.
         FontOptions font = new FontOptions(14).color(0, 0, 0);
         this.statsContent.addComponent(new FormLocalLabel(new StaticMessage(text), font, -1, 0, 2));
     }
@@ -234,10 +196,7 @@ public class TraitChangerForm extends FormSwitcher implements SettlementSubForm 
         int rowWidth = this.traitListContent.getWidth() - this.traitListContent.getScrollBarWidth();
 
         if (this.showingPicker) {
-            // If we're replacing an existing slot, swapping to the SAME type never
-            // changes the major/minor counts, so it's always allowed regardless of
-            // caps. Only a type-changing swap (or a fresh add) needs to respect the
-            // cap of the new trait's type.
+
             Boolean replacingIsBonus = null;
             if (this.selectedSlotIndex != -1 && this.selectedSlotIndex < settler.traits.size()) {
                 replacingIsBonus = settler.traits.get(this.selectedSlotIndex).isBonusPerk;
@@ -272,11 +231,6 @@ public class TraitChangerForm extends FormSwitcher implements SettlementSubForm 
                 this.traitListContent.addComponent(row);
             }
 
-            // Only offered when replacing an existing slot (selectedSlotIndex != -1) —
-            // there's nothing to remove when this picker was opened via "+ Add New
-            // Trait". Restricted traits never reach this picker in the first place
-            // (their row in the non-picker list has no onClicked at all), so no
-            // extra restricted-trait check is needed here.
             if (this.selectedSlotIndex != -1) {
                 int removalCost = PacketReassignTrait.computeRemovalCost(totalCount);
                 boolean affordRemoval = playerCoins >= removalCost;

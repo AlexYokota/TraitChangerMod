@@ -91,6 +91,6 @@ public class PacketRemoveTrait extends Packet {
         if (humanMob.getServer() != null) {
             humanMob.getServer().network.sendToClientsWithEntity(new PacketHumanPersonalityUpdate(humanMob), humanMob);
         }
-        new PacketRequestTraitSync(this.settlementUniqueID).processServer(packet, server, client); // push fresh snapshot back
+        new PacketRequestTraitSync(this.settlementUniqueID).processServer(packet, server, client); 
     }
 }

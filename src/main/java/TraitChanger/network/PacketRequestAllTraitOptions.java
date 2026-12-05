@@ -32,15 +32,12 @@ public class PacketRequestAllTraitOptions extends Packet {
             try {
                 stringID = SettlerPersonalityRegistry.getSettlerPersonalityStringID(id);
             } catch (Exception e) {
-                break; // id is out of bounds — we've enumerated everything
+                break;
             }
             if (stringID == null) break;
 
             if (!RESTRICTED_TRAITS.contains(stringID)) {
                 boolean isBonus = SettlerPersonalityRegistry.isBonusPerk(id);
-                // Use the personality instance's own name resolution instead of guessing
-                // the lang key — dynamically-built personalities (furniture/wall set
-                // preferences) don't have a static "personalities.<id>" entry.
                 SettlerPersonality instance = SettlerPersonalityRegistry.getNewSettlerPersonality(id, null);
                 String displayName = instance != null ? instance.getName().translate() : stringID;
                 all.add(new NetworkTraitInfo(stringID, displayName, isBonus));

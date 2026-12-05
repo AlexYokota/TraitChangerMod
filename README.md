@@ -12,7 +12,7 @@ A settler's traits are rolled when they arrive, and you normally have to live wi
 
 ![The Trait Changer tab with the settler list, the Major and Minor slot counts and a settler's current traits](preview1.png)
 
-*The main view: settlers on the left, and on the right the selected settler's traits with the "+ Add New Trait" button. Major traits are marked with (*).*
+*The main view: settlers on the left, and on the right the selected settler's traits with the "+ Add New Trait" button. Major traits are marked with (***).*
 
 ![The trait picker with a coin price on every row](preview2.png)
 
